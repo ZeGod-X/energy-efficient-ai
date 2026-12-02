@@ -22,6 +22,7 @@
 | `models/` | PyTorch teacher/student checkpoints and their metadata |
 | `results/` | Reproducible CIFAR-10 comparison report |
 | `examples/images/` | Small sample images for trying the web app |
+| `datasets/CIFAR-10-all-images.zip` | All 60,000 CIFAR-10 images as individual PNGs, stored with Git LFS |
 | `docs/` | Camera fine-tuning instructions |
 | `requirements.txt` | Python package versions used by the project |
 
@@ -46,7 +47,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-The CIFAR-10 dataset is not stored in this repository. It contains 60,000 small 32×32 color images across ten classes; the archive and extracted data are ignored by Git. Download/check the data locally with:
+The repository includes [`datasets/CIFAR-10-all-images.zip`](datasets/CIFAR-10-all-images.zip), containing all 60,000 images as individual 32×32 PNGs in train/test and class folders. This large ZIP is stored with [Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage); install Git LFS and run `git lfs pull` after cloning to download it.
+
+The original CIFAR-10 Python batches needed by the training and benchmark scripts are separate from that image ZIP and are not tracked in Git. They are ignored locally. Download/check those batches with:
 
 ```powershell
 .\.venv\Scripts\python.exe .\src\check_dataset.py
