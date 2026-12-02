@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2"><meta name="description" content="Compare a fast MobileNetV2 student with its ResNet-18 teacher. Detect people and classify supported CIFAR-10 objects locally in your browser.">
+  <title>EdgeVision AI — Energy Efficient Object Recognition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/comparison.css"><link rel="stylesheet" href="/detection.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">AI</span><span>EdgeVision AI<small>ENERGY EFFICIENT RECOGNITION</small></span></a>
+      <div class="side-label">WORKSPACE</div><a class="nav-item active" href="#workspace"><span>◉</span> Model playground</a><a class="nav-item" href="#results"><span>▤</span> Run results</a><a class="nav-item" href="#about"><span>⌘</span> About this model</a>
+      <div class="sidebar-spacer"></div>
+      <div class="privacy-card"><span class="privacy-icon">⌁</span><b>Images stay on this device</b><p>Camera frames and uploads are processed in this browser, not sent to the app server. MediaPipe may send usage metrics.</p><span class="privacy-status"><i></i> ON-DEVICE INFERENCE</span></div>
+      <div class="side-foot">ENERGY EFFICIENT AI <span>·</span> CIFAR-10</div>
+    </aside>
+    <main id="workspace" class="main">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Model playground</b></div><div class="local-pill"><i></i> LOCAL INFERENCE</div></header>
+      <section class="intro"><div><div class="eyebrow"><span class="spark">✳</span> ENERGY EFFICIENT AI · CAMERA RECOGNITION</div><h1>See what’s<br><em>in the frame.</em></h1><p>Compare the fast MobileNetV2 student with the more accurate ResNet-18 teacher. A separate on-device detector identifies people and checks whether objects fit the ten CIFAR-10 classes.</p></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core">AI</div><span class="art-dot dot-a"></span><span class="art-dot dot-b"></span><span class="art-dot dot-c"></span><span class="art-label">LOCAL<br>VISION</span></div></section>
+      <section class="status-strip" id="modelStatus"><div class="status-icon">…</div><div class="status-copy"><b>Checking model readiness</b><span>Preparing local inference runtime</span></div><span class="status-badge">INITIALIZING</span></section>
+      <div class="workspace-grid">
+        <section class="panel input-panel"><div class="panel-head"><div><div class="panel-kicker">01 / INPUT</div><h2>Choose an image</h2></div><span class="panel-symbol">↗</span></div>
+          <div class="tabs"><button class="tab active" data-tab="upload">⌑ <span>Upload image</span></button><button class="tab" data-tab="camera">◉ <span>Camera</span></button></div>
+          <div class="input-view" id="uploadView"><label class="dropzone" id="dropzone" for="fileInput"><div class="upload-icon">↑</div><b>Drop an image here</b><span>or <u>browse files</u> on your device</span><small>JPG, PNG, WEBP · up to 12 MB</small><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div>
+          <div class="input-view hidden" id="cameraView"><div class="camera-box"><video id="cameraVideo" autoplay playsinline muted></video><div class="camera-placeholder" id="cameraPlaceholder"><span>◉</span><b>Your camera preview</b><small>Camera access is only used in this browser.</small></div><div class="camera-overlay"><span class="rec-dot"></span> LIVE PREVIEW</div></div><div class="camera-actions"><button class="button secondary" id="cameraToggle">Enable camera</button><button class="button primary" id="captureButton" disabled>Capture frame <span>↗</span></button></div></div>
+          <div id="previewWrap" class="preview-wrap hidden"><div class="preview-image"><img id="previewImage" alt="Selected input"><canvas id="detectionOverlay" aria-hidden="true"></canvas><button id="clearImage" class="clear-image" title="Remove image">×</button></div><div class="file-meta"><span class="file-type">IMAGE</span><span id="fileName">image.png</span><span id="imageDimensions" class="mono"></span></div><button class="button primary full" id="classifyButton">Identify and compare <span>↗</span></button></div>
+          <div class="input-foot"><span>✦</span> Keep one well-lit object fully visible in the frame.</div>
+        </section>
+        <section class="panel result-panel" id="results"><div class="panel-head"><div><div class="panel-kicker">02 / SIDE-BY-SIDE RESULTS</div><h2>Teacher vs student</h2></div><span class="waiting-pill" id="resultState">WAITING FOR INPUT</span></div>
+          <div id="emptyResult" class="empty-result"><div class="empty-illustration"><div class="empty-frame"><span>✳</span><i></i><i></i><i></i></div></div><b>Object name and model comparison appear here</b><p>Capture or upload one clear image. People are detected separately; teacher and student predictions are limited to CIFAR-10 classes.</p></div>
+          <div id="predictionResult" class="prediction-result hidden">
+            <div class="object-verdict" id="objectVerdict"><span class="verdict-mark">◎</span><div class="verdict-copy"><span class="verdict-kicker">WHAT THE CAMERA SEES</span><b id="detectedObject">Checking image…</b><small id="detectionDetail"></small></div><span class="detection-confidence" id="detectionConfidence"></span></div>
+            <div id="agreementBanner" class="agreement-banner"><span id="agreementIcon">↔</span><b id="agreementText">Comparing both classifiers</b><small>Same image</small></div>
+            <p class="classifier-note" id="classifierNote">The teacher and student show their own CIFAR-10 guesses below. Human detection is handled separately because people are not one of their ten classes.</p>
+            <div class="live-compare-grid">
+              <article class="live-model-card teacher-card"><div class="live-model-head"><span class="model-tag">TEACHER</span><span>RESNET-18</span></div><div id="teacherClass" class="live-pred-class">—</div><div class="live-confidence"><span id="teacherConfidence">—</span><span id="teacherConfidenceLabel">confidence</span></div><div id="teacherTop" class="live-top-classes"></div><div class="live-model-foot"><span id="teacherRunLabel">LIVE INFERENCE</span><b id="teacherLatency">—</b></div></article>
+              <article class="live-model-card student-card"><div class="live-model-head"><span class="model-tag">STUDENT</span><span>MOBILENETV2</span></div><div id="studentClass" class="live-pred-class">—</div><div class="live-confidence"><span id="studentConfidence">—</span><span id="studentConfidenceLabel">confidence</span></div><div id="studentTop" class="live-top-classes"></div><div class="live-model-foot"><span id="studentRunLabel">LIVE INFERENCE</span><b id="studentLatency">—</b></div></article>
+            </div>
+            <div class="factor-heading"><b id="factorTitle">Measured model comparison</b><span id="factorSubtitle">SAME CPU RUN · 14 THREADS</span></div>
+            <div class="factor-table-wrap"><table class="factor-table"><thead><tr><th>Factor</th><th id="factorColTeacher">Teacher · ResNet-18</th><th id="factorColStudent">Student · MobileNetV2</th></tr></thead><tbody id="factorRows">
+              <tr><td>Test accuracy</td><td>93.09%</td><td>79.19%</td></tr>
+              <tr><td>Parameters</td><td>11.18M</td><td>2.24M <span class="factor-win">−80%</span></td></tr>
+              <tr><td>Checkpoint size</td><td>42.71 MiB</td><td>8.76 MiB <span class="factor-win">−79%</span></td></tr>
+              <tr><td>CPU PyTorch latency¹</td><td>26.58 ms</td><td>14.64 ms <span class="factor-win">−45%</span></td></tr>
+              <tr><td>Model input</td><td>224 × 224</td><td>96 × 96</td></tr>
+              <tr><td>Camera validation</td><td id="teacherCameraAccuracy">Not measured yet</td><td id="studentCameraAccuracy">Not measured yet</td></tr>
+            </tbody></table></div>
+            <p class="comparison-note" id="comparisonNote">¹ Same PyTorch CPU run and 14 threads, with each model at its deployed input size. Browser ONNX/WASM latency is measured separately. CIFAR-10 accuracy does not predict camera accuracy, and energy use has not been measured.</p>
+            <aside class="model-conclusion" aria-live="polite"><span>QUICK CONCLUSION</span><b id="conclusionTitle">Teacher for accuracy · Student for efficiency</b><p id="conclusionDetail">Teacher has higher CIFAR-10 test accuracy. Student is faster and smaller in the measured CPU run. Choose based on your priority; camera performance has not been validated on a labeled camera dataset.</p></aside>
+          </div>
+        </section>
+      </div>
+      <section class="benchmark"><div class="benchmark-title"><div><div class="panel-kicker">THE REFERENCE POINT</div><h2>Your measured baselines</h2><a class="benchmark-report-link" href="/results/model_comparison.json" target="_blank" rel="noopener">Open full test report ↗</a></div><span>CPU PYTORCH · 14 THREADS</span></div><div class="benchmark-grid"><div class="benchmark-card teacher"><div class="bench-top"><span class="model-chip">TEACHER</span><span>RESNET-18</span></div><div class="bench-accuracy">93.09<small>%</small></div><span class="bench-caption">CIFAR-10 test accuracy</span><div class="bench-stats"><span>11.18M params</span><span>42.71 MiB</span><span>26.58 ms</span></div></div><div class="benchmark-card student"><div class="bench-top"><span class="model-chip">STUDENT</span><span>MOBILENETV2 · CE</span></div><div class="bench-accuracy">79.19<small>%</small></div><span class="bench-caption">CIFAR-10 test accuracy</span><div class="bench-stats"><span>2.24M params</span><span>8.76 MiB</span><span>14.64 ms</span></div></div><div class="efficiency-note"><div class="eff-icon">↘</div><b>Smaller. Faster.<br>Accuracy trade-off.</b><p>Student uses ~80% fewer parameters and had ~45% lower latency in the same CPU run.</p><small>Latency depends on the device. Energy was not directly measured.</small></div></div></section>
+      <section class="class-info" id="about"><div><div class="panel-kicker">MODEL CARD</div><h2>Ten CIFAR-10 classes.</h2><p>ResNet-18 and MobileNetV2 classify airplane, automobile, bird, cat, deer, dog, frog, horse, ship, and truck. A separate detector reports people as Human and flags other unsupported objects instead of presenting a CIFAR guess as fact.</p></div><div class="class-chips"><span>✈ Airplane</span><span>🚙 Automobile</span><span>🐦 Bird</span><span>🐈 Cat</span><span>🦌 Deer</span><span>🐕 Dog</span><span>🐸 Frog</span><span>🐎 Horse</span><span>🚢 Ship</span><span>🚚 Truck</span><span>🧍 Human · separate detector</span></div></section>
+      <footer><span>EDGEVISION <b>·</b> ENERGY EFFICIENT AI</span><span>MODEL CHECKER <b>·</b> RUNS LOCALLY IN YOUR BROWSER</span></footer>
+    </main>
+  </div>
+  <canvas id="inferenceCanvas" width="96" height="96" hidden></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

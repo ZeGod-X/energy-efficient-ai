@@ -1,0 +1,16 @@
+*
+!index.html
+!styles.css
+!comparison.css
+!detection.css
+!app.js
+!vercel.json
+!model/
+model/*
+!model/mobilenet_v2.onnx
+!model/resnet18_teacher.onnx
+!model/manifest.json
+!model/teacher_manifest.json
+!results/
+results/*
+!results/model_comparison.json

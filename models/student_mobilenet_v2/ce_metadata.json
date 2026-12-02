@@ -1,0 +1,78 @@
+{
+  "architecture": "torchvision.mobilenet_v2",
+  "num_classes": 10,
+  "mode": "ce",
+  "epochs": 10,
+  "batch_size": 64,
+  "image_size": 96,
+  "learning_rate": 0.001,
+  "temperature": null,
+  "alpha": null,
+  "seed": 42,
+  "device": "cpu",
+  "training_seconds": 33602.482345899996,
+  "class_names": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.531634352645874,
+      "train_accuracy": 0.4349
+    },
+    {
+      "epoch": 2,
+      "loss": 1.0902403316116334,
+      "train_accuracy": 0.61602
+    },
+    {
+      "epoch": 3,
+      "loss": 0.8729746274185181,
+      "train_accuracy": 0.69536
+    },
+    {
+      "epoch": 4,
+      "loss": 0.7298585358428955,
+      "train_accuracy": 0.74516
+    },
+    {
+      "epoch": 5,
+      "loss": 0.617508182888031,
+      "train_accuracy": 0.78542
+    },
+    {
+      "epoch": 6,
+      "loss": 0.5390724396133423,
+      "train_accuracy": 0.8121
+    },
+    {
+      "epoch": 7,
+      "loss": 0.47319999420166015,
+      "train_accuracy": 0.83634
+    },
+    {
+      "epoch": 8,
+      "loss": 0.4213010445022583,
+      "train_accuracy": 0.85444
+    },
+    {
+      "epoch": 9,
+      "loss": 0.3724872529029846,
+      "train_accuracy": 0.86958
+    },
+    {
+      "epoch": 10,
+      "loss": 0.3345156432342529,
+      "train_accuracy": 0.88178
+    }
+  ]
+}

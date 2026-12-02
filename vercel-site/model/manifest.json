@@ -1,0 +1,48 @@
+{
+  "model": "mobilenet_v2.onnx",
+  "checkpoint": "ce_checkpoint.pt",
+  "mode": "ce",
+  "architecture": "torchvision.mobilenet_v2",
+  "inputName": "input",
+  "outputName": "logits",
+  "inputShape": [
+    1,
+    3,
+    96,
+    96
+  ],
+  "layout": "NCHW",
+  "inputSize": 96,
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "cameraValidationAccuracy": null,
+  "benchmark": {
+    "cifar10Accuracy": 0.7919,
+    "parameters": 2236682,
+    "sizeMiB": 8.76423168182373,
+    "cpuLatencyMs": 14.64002699998673,
+    "cpuLatencyMedianMs": 13.761250011157244
+  }
+}

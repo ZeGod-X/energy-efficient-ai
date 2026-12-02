@@ -1,0 +1,44 @@
+{
+  "model": "resnet18_teacher.onnx",
+  "architecture": "transformers.ResNetForImageClassification",
+  "inputName": "pixel_values",
+  "outputName": "logits",
+  "inputShape": [
+    1,
+    3,
+    224,
+    224
+  ],
+  "inputSize": 224,
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "benchmark": {
+    "cifar10Accuracy": 0.9309,
+    "parameters": 11181642,
+    "sizeMiB": 42.70625305175781,
+    "cpuLatencyMs": 26.575534003786743,
+    "cpuLatencyMedianMs": 26.364699995610863
+  }
+}

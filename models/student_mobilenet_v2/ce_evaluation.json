@@ -1,0 +1,14 @@
+{
+  "checkpoint": "ce_checkpoint.pt",
+  "mode": "ce",
+  "device": "cpu",
+  "test_accuracy": 0.7919,
+  "correct": 7919,
+  "total": 10000,
+  "parameters": 2236682,
+  "checkpoint_size_mb": 8.76423168182373,
+  "mean_latency_ms_batch1": 10.991741999750957,
+  "p50_latency_ms_batch1": 10.47929999185726,
+  "process_ram_mb_after_eval": 380.18359375,
+  "input_size": "96x96"
+}
