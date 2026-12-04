@@ -1,6 +1,6 @@
-# Energy Efficient AI
+# Energy-Efficient Deep Learning for Edge Devices
 
-**Compare a ResNet-18 teacher and a MobileNetV2 student on CIFAR-10, then try both models in a browser-based image playground.** The browser app runs ONNX models locally and uses a separate detector to report people and common objects.
+**Explore edge-friendly deep learning by comparing a ResNet-18 teacher with a smaller MobileNetV2 student on CIFAR-10.** The browser app runs ONNX models locally and uses a separate detector to report people and common objects.
 
 **Live app:** [energy-efficient-ai.vercel.app](https://energy-efficient-ai.vercel.app) · **GitHub:** [ZeGod-X/energy-efficient-ai](https://github.com/ZeGod-X/energy-efficient-ai)
 
@@ -11,6 +11,15 @@
 - See the separate detector’s result and bounding box. This detector does not change the teacher’s or student’s prediction.
 - Review the measured CIFAR-10 baseline, per-class scores, and confusion matrix in `results/model_comparison.json`.
 - Fine-tune either classifier for camera photos using the guide in [`docs/CAMERA_FINE_TUNING.md`](docs/CAMERA_FINE_TUNING.md).
+
+## Edge-device efficiency comparison
+
+| Model | CIFAR-10 test accuracy | Model file | CPU latency per image |
+| --- | ---: | ---: | ---: |
+| Teacher · ResNet-18 | 93.09% | 42.71 MiB | 26.58 ms |
+| Student · MobileNetV2 | 79.19% | 8.76 MiB | 14.64 ms |
+
+These are measured in the same PyTorch CPU run with 14 threads. The student is smaller and faster in that run, while the teacher has higher test accuracy. This project does **not** directly measure watts or energy per inference; model size and latency alone are not energy measurements. Browser performance also depends on the device and ONNX/WASM runtime.
 
 ## Project layout
 
