@@ -14,3 +14,4 @@ model/*
 !results/
 results/*
 !results/model_comparison.json
+!results/reproduction_2026-12-05.json

@@ -11,7 +11,7 @@ The browser preprocessing resizes each image to the model's square input, matchi
 - Upload an image or capture a camera frame, then compare the teacher and student predictions side by side.
 - See each model’s top classes, confidence, and live browser inference time.
 - See the separate detector’s result and bounding box. This detector does not change the teacher’s or student’s prediction.
-- Review the measured CIFAR-10 baseline, per-class scores, and confusion matrix in `results/model_comparison.json`.
+- Review the recorded CIFAR-10 baseline in `results/model_comparison.json` and the December 5 repeat run in `results/reproduction_2026-12-05.json`. Both reports include per-class scores and confusion matrices.
 - Fine-tune either classifier for camera photos using the guide in [`docs/CAMERA_FINE_TUNING.md`](docs/CAMERA_FINE_TUNING.md).
 
 ## Edge-device efficiency comparison
