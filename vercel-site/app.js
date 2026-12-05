@@ -194,31 +194,6 @@ function resetModelCard(prefix) {
   $(`${prefix}RunLabel`).textContent = "LIVE INFERENCE";
 }
 
-function renderHumanInModelCard(prefix, report) {
-  $(`${prefix}Class`).textContent = "Human";
-  $(`${prefix}Confidence`).textContent = `${(report.score * 100).toFixed(1)}%`;
-  $(`${prefix}ConfidenceLabel`).textContent = "detector confidence";
-  $(`${prefix}Top`).innerHTML = '<div class="live-top-row"><span>Result source</span><b>Face/person detector</b></div><div class="live-top-row"><span>CIFAR classifier</span><b>Skipped</b></div>';
-  $(`${prefix}RunLabel`).textContent = "CLASSIFIER NOT RUN";
-  $(`${prefix}Latency`).textContent = "—";
-}
-
-function setHumanComparison(report, detectorMs) {
-  $("factorTitle").textContent = "Human detection factors";
-  $("factorSubtitle").textContent = "SHARED FACE / PERSON DETECTOR";
-  $("factorColTeacher").textContent = "Observed result";
-  $("factorColStudent").textContent = "How to interpret it";
-  $("factorRows").innerHTML = [
-    ["Detected label", "Human", "Shared face/person detector result"],
-    ["Confidence", `${(report.score * 100).toFixed(1)}%`, "Detector confidence; not classifier confidence"],
-    ["Detection source", "MediaPipe face/person detector", "One shared detector pass for this image"],
-    ["Detector time", `${detectorMs.toFixed(1)} ms`, "Time for the shared face/object scan"],
-    ["Teacher classifier", "Skipped", "People are outside its ten CIFAR-10 classes"],
-    ["Student classifier", "Skipped", "People are outside its ten CIFAR-10 classes"],
-  ].map(([factor, value, meaning]) => `<tr><td>${factor}</td><td>${value}</td><td>${meaning}</td></tr>`).join("");
-  $("comparisonNote").textContent = "Detector time is one shared MediaPipe face/object scan. The confidence shown belongs to that detector; teacher/student CIFAR-10 accuracy does not measure human recognition.";
-}
-
 function setCifarComparison() {
   $("factorTitle").textContent = "Measured model comparison";
   $("factorSubtitle").textContent = "SAME CPU RUN · 14 THREADS";
@@ -429,27 +404,10 @@ async function classify() {
     try { detectorScan = scanDetectors(imageForRun); }
     catch (error) { console.warn("Optional visual scan unavailable for this image:", error); }
     const humanReport = resolveHuman(detectorScan);
-    if (humanReport) {
-      renderHumanInModelCard("teacher", humanReport);
-      renderHumanInModelCard("student", humanReport);
-      renderSceneReport(humanReport, imageForRun);
-      setHumanComparison(humanReport, detectorScan.elapsed);
-      setConclusion("Human detector", "Confirmed a face/person separately", "CIFAR models", "Skipped because Human is not one of their ten classes");
-      $("agreementBanner").classList.remove("differs");
-      $("agreementBanner").classList.add("agrees");
-      $("agreementIcon").textContent = "✓";
-      $("agreementText").textContent = "Human detected by the shared face/person detector";
-      $("agreementBanner").querySelector("small").textContent = "CIFAR classifiers skipped";
-      $("classifierNote").textContent = "Both cards show the confirmed human detection. Teacher and student classification was skipped because people are not among their ten CIFAR-10 classes.";
-      $("emptyResult").classList.add("hidden");
-      $("predictionResult").classList.remove("hidden");
-      $("resultState").textContent = "HUMAN DETECTED";
-      setStatus("ready", "Human detected", "Both cards show the same face/person scan. CIFAR guesses were skipped.", "HUMAN DETECTED");
-      return;
-    }
-
     setCifarComparison();
-    $("classifierNote").textContent = "The teacher and student show their own CIFAR-10 guesses below. Human detection is handled separately because people are not one of their ten classes.";
+    $("classifierNote").textContent = humanReport
+      ? "The detector separately reports a possible human. Teacher and student cards still show their own raw CIFAR-10 predictions; those classes do not include people."
+      : "The teacher and student show their own CIFAR-10 guesses below. Human detection is handled separately because people are not one of their ten classes.";
     let studentTop = null;
     let teacherTop = null;
     const failures = [];
@@ -467,7 +425,7 @@ async function classify() {
         teacherTop = renderOne("teacher", result);
       } catch (error) { if (runRevision !== imageRevision) return; failures.push("Teacher"); console.error("Teacher model run failed:", error); }
     } else failures.push("Teacher");
-    renderSceneReport(resolveScene(imageForRun, studentTop, teacherTop, detectorScan), imageForRun);
+    renderSceneReport(humanReport || resolveScene(imageForRun, studentTop, teacherTop, detectorScan), imageForRun);
     if (failures.length === 2) throw new Error("Both classifiers were temporarily unavailable for this image.");
     if (failures.length) {
       const failedPrefix = failures[0].toLowerCase();
@@ -487,10 +445,12 @@ async function classify() {
     $("emptyResult").classList.add("hidden");
     $("predictionResult").classList.remove("hidden");
     $("resultState").textContent = failures.length ? "PARTIAL RESULTS" : "BOTH MODELS COMPARED";
-    $("agreementBanner").querySelector("small").textContent = "Same image";
+    $("agreementBanner").querySelector("small").textContent = humanReport ? "Detector separate" : "Same image";
     setStatus(failures.length ? "" : "ready", failures.length ? "One result is ready" : "Comparison complete", failures.length
       ? "One model did not finish. The other result is shown; tap compare again to retry."
-      : "Image processed locally. Choose another image whenever you are ready.", failures.length ? "RETRY AVAILABLE" : "RESULTS READY");
+      : humanReport
+        ? "The detector result is separate. Both classifier predictions remain visible below."
+        : "Image processed locally. Choose another image whenever you are ready.", failures.length ? "RETRY AVAILABLE" : "RESULTS READY");
   } catch (error) {
     console.error("Comparison failed:", error);
     $("predictionResult").classList.add("hidden");
