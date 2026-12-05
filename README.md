@@ -4,6 +4,8 @@
 
 **Live app:** [energy-efficient-ai.vercel.app](https://energy-efficient-ai.vercel.app) · **GitHub:** [ZeGod-X/energy-efficient-ai](https://github.com/ZeGod-X/energy-efficient-ai)
 
+The browser preprocessing resizes each image to the model's square input, matching the `Resize((size, size))` transform used in training and CIFAR-10 evaluation. The source image preview keeps its original aspect ratio; only the classifier input is resized.
+
 ## What you can do
 
 - Upload an image or capture a camera frame, then compare the teacher and student predictions side by side.

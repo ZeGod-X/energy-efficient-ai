@@ -125,11 +125,6 @@ function useFile(file) {
 }
 
 function prepareImageTensor(image, size, manifest) {
-  const width = image.naturalWidth || image.videoWidth;
-  const height = image.naturalHeight || image.videoHeight;
-  const scale = Math.min(size / width, size / height);
-  const drawWidth = width * scale;
-  const drawHeight = height * scale;
   const mean = manifest.normalization?.mean ?? [0.485, 0.456, 0.406];
   const std = manifest.normalization?.std ?? [0.229, 0.224, 0.225];
   const canvas = document.createElement("canvas");
@@ -138,9 +133,8 @@ function prepareImageTensor(image, size, manifest) {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";
-  context.fillStyle = `rgb(${mean.map((channel) => Math.round(channel * 255)).join(",")})`;
-  context.fillRect(0, 0, size, size);
-  context.drawImage(image, (size - drawWidth) / 2, (size - drawHeight) / 2, drawWidth, drawHeight);
+  // Match torchvision.transforms.Resize((size, size)) used by training/evaluation.
+  context.drawImage(image, 0, 0, size, size);
   const rgba = context.getImageData(0, 0, size, size).data;
   const channelSize = size * size;
   const data = new Float32Array(3 * channelSize);
