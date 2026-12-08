@@ -156,6 +156,46 @@ def main():
         },
         "models": {"teacher_resnet18": teacher_result, "student_mobilenetv2_ce": student_result},
     }
+    resource_path = root / "vercel-site" / "results" / "resource_measurement.json"
+    if resource_path.is_file():
+        try:
+            resource_report = json.loads(resource_path.read_text(encoding="utf-8"))
+            resource_models = resource_report.get("models", {})
+            memory_models = {}
+            energy_models = {}
+            for key in ("teacher_resnet18", "student_mobilenetv2_ce"):
+                measurement = resource_models.get(key, {})
+                if measurement.get("status") != "measured":
+                    continue
+                memory = measurement.get("memory", {})
+                if "peak_working_set_mib" in memory:
+                    result["models"][key]["peak_working_set_mib"] = memory["peak_working_set_mib"]
+                    result["models"][key]["uss_increase_over_runtime_baseline_mib"] = memory.get(
+                        "uss_increase_over_runtime_baseline_mib"
+                    )
+                    memory_models[key] = {
+                        "peak_working_set_mib": memory["peak_working_set_mib"],
+                        "uss_increase_over_runtime_baseline_mib": memory.get(
+                            "uss_increase_over_runtime_baseline_mib"
+                        ),
+                    }
+                energy = measurement.get("energy", {})
+                if energy.get("status") == "measured":
+                    energy_models[key] = energy
+            if memory_models:
+                result["memory"] = {
+                    "status": "measured_in_isolated_processes",
+                    "method": resource_report.get("method"),
+                    "models": memory_models,
+                }
+            if energy_models:
+                result["energy"] = {
+                    "status": "measured" if len(energy_models) == 2 else "partially_measured",
+                    "models": energy_models,
+                }
+        except (OSError, json.JSONDecodeError, TypeError):
+            pass
+
     output = args.output.resolve() if args.output else root / "results" / "model_comparison.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2), encoding="utf-8")
