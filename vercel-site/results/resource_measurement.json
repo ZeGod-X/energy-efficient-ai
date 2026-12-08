@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-08T17:20:08.597151+00:00",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "method": "Each classifier was loaded and run in its own fresh process with deterministic zero-valued input at its deployed input size. This resource-only test does not measure classification accuracy.",
+  "energy_status": "not_measured",
+  "energy_note": "External-meter values are recorded only when the user supplies a measured net Wh value after idle-baseline subtraction. Hardware counters, when available, report CPU package energy only.",
+  "models": {
+    "teacher_resnet18": {
+      "status": "measured",
+      "model": "teacher_resnet18",
+      "device": "cpu",
+      "input_size": [
+        224,
+        224
+      ],
+      "inference_runs": 100,
+      "runtime_threads": 14,
+      "memory": {
+        "baseline_rss_mib": 197.85,
+        "post_inference_rss_mib": 387.15,
+        "post_inference_uss_mib": 338.62,
+        "uss_increase_over_runtime_baseline_mib": 181.86,
+        "peak_working_set_mib": 388.79,
+        "method": "One fresh process per model; peak working set is the Windows process peak and includes Python/PyTorch runtime plus model/inference allocations. USS delta is private memory above the post-PyTorch-import baseline."
+      },
+      "latency_ms_per_inference": 103.53,
+      "energy": {
+        "status": "not_measured",
+        "scope": null,
+        "inference_runs": 100,
+        "reason": "Linux powercap RAPL counters are not exposed on this platform."
+      },
+      "artifact_size_mib": 42.71
+    },
+    "student_mobilenetv2_ce": {
+      "status": "measured",
+      "model": "student_mobilenetv2_ce",
+      "device": "cpu",
+      "input_size": [
+        96,
+        96
+      ],
+      "inference_runs": 100,
+      "runtime_threads": 14,
+      "memory": {
+        "baseline_rss_mib": 197.5,
+        "post_inference_rss_mib": 311.82,
+        "post_inference_uss_mib": 264.48,
+        "uss_increase_over_runtime_baseline_mib": 108.07,
+        "peak_working_set_mib": 316.46,
+        "method": "One fresh process per model; peak working set is the Windows process peak and includes Python/PyTorch runtime plus model/inference allocations. USS delta is private memory above the post-PyTorch-import baseline."
+      },
+      "latency_ms_per_inference": 55.064,
+      "energy": {
+        "status": "not_measured",
+        "scope": null,
+        "inference_runs": 100,
+        "reason": "Linux powercap RAPL counters are not exposed on this platform."
+      },
+      "artifact_size_mib": 8.76
+    }
+  }
+}
