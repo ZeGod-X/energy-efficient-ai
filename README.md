@@ -16,12 +16,15 @@ The browser preprocessing resizes each image to the model's square input, matchi
 
 ## Edge-device efficiency comparison
 
-| Model | CIFAR-10 test accuracy | Model file | CPU latency per image |
-| --- | ---: | ---: | ---: |
-| Teacher · ResNet-18 | 93.09% | 42.71 MiB | 26.58 ms |
-| Student · MobileNetV2 | 79.19% | 8.76 MiB | 14.64 ms |
+| Factor | Teacher · ResNet-18 | Student · MobileNetV2 |
+| --- | ---: | ---: |
+| RAM used | Not measured per model | Not measured per model |
+| Model storage (checkpoint) | 42.71 MiB | 8.76 MiB |
+| Energy consumption | Not measured | Not measured |
+| CIFAR-10 test accuracy | 93.09% | 79.19% |
+| CPU PyTorch latency per image | 26.58 ms | 14.64 ms |
 
-These are measured in the same PyTorch CPU run with 14 threads. The student is smaller and faster in that run, while the teacher has higher test accuracy. This project does **not** directly measure watts or energy per inference; model size and latency alone are not energy measurements. Browser performance also depends on the device and ONNX/WASM runtime.
+Accuracy, storage, and CPU latency are from the recorded PyTorch CPU run with 14 threads; latency uses batch size 1 and each model's deployed input size. The student is more efficient by measured checkpoint storage and CPU latency, while the teacher has higher CIFAR-10 test accuracy. Per-model RAM is not reported because the benchmark loaded both checkpoints in one process, so their combined RSS cannot be fairly attributed to either model. Energy was not measured with a compatible sensor or meter; model size and latency alone are not energy measurements. Browser performance also depends on the device and ONNX/WASM runtime.
 
 ## Project layout
 
