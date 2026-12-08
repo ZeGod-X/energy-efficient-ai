@@ -3,6 +3,8 @@ const $ = (id) => document.getElementById(id);
 let selectedImage = null;
 let studentSession = null;
 let teacherSession = null;
+let teacherLoadPromise = null;
+let teacherLoadError = null;
 let classificationBusy = false;
 let imageRevision = 0;
 let faceDetector = null;
@@ -39,6 +41,27 @@ async function loadOne(manifestPath) {
   return { inference, manifest };
 }
 
+function ensureTeacherSession() {
+  if (teacherSession) return Promise.resolve(teacherSession);
+  if (!teacherLoadPromise) {
+    teacherLoadError = null;
+    teacherLoadPromise = loadOne("/model/teacher_manifest.json")
+      .then((session) => {
+        teacherSession = session;
+        const formatAccuracy = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Not measured yet";
+        $("teacherCameraAccuracy").textContent = formatAccuracy(session.manifest.cameraValidationAccuracy);
+        setCifarComparison();
+        return session;
+      })
+      .catch((error) => {
+        teacherLoadError = error;
+        throw error;
+      })
+      .finally(() => { teacherLoadPromise = null; });
+  }
+  return teacherLoadPromise;
+}
+
 async function loadResourceMeasurements() {
   try {
     const response = await fetch("/results/resource_measurement.json", { cache: "no-store" });
@@ -54,6 +77,10 @@ async function loadModels() {
   try {
     if (!window.ort) throw new Error("The in-browser model runtime did not load.");
     window.ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+    // The large ResNet teacher can exceed browser memory when WASM fans out
+    // work across every reported CPU thread. A single WASM worker is steadier
+    // on phones and lower-memory laptops; classifier runs are already serial.
+    window.ort.env.wasm.numThreads = 1;
     try {
       studentSession = await loadOne("/model/manifest.json");
       setCifarComparison();
@@ -65,11 +92,7 @@ async function loadModels() {
       console.error("Student model unavailable:", error);
     }
 
-    const teacherTask = loadOne("/model/teacher_manifest.json").then((session) => {
-      teacherSession = session;
-      setCifarComparison();
-      const formatAccuracy = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Not measured yet";
-      $("teacherCameraAccuracy").textContent = formatAccuracy(teacherSession.manifest.cameraValidationAccuracy);
+    const teacherTask = ensureTeacherSession().then((session) => {
       if (!selectedImage && !classificationBusy) setStatus("ready", studentSession ? "Both models are ready" : "Teacher model is ready", "Upload an image for comparison.", "READY TO COMPARE");
     }).catch((error) => console.error("Teacher model unavailable:", error));
 
@@ -436,6 +459,13 @@ function renderSceneReport(report, image) {
   drawDetectionOverlay(image, report.boxes);
 }
 
+function friendlyModelError(error) {
+  const message = String(error?.message || error || "").toLowerCase();
+  if (/memory|allocat|out of memory|wasm|abort/.test(message)) return "Browser memory limit reached";
+  if (/fetch|network|http|load|404/.test(message)) return "Model could not load; check connection";
+  return "Temporary inference error";
+}
+
 async function classify() {
   if (classificationBusy || (!studentSession && !teacherSession) || !selectedImage) return;
   const button = $("classifyButton");
@@ -448,6 +478,15 @@ async function classify() {
   $("predictionResult").classList.remove("hidden");
   setStatus("", "Comparing this image", "Running each available model in sequence to keep repeated scans stable.", "COMPARING");
   try {
+    // If the user starts while the teacher is still downloading, wait for it
+    // instead of incorrectly rendering a temporary “Retry available” result.
+    try {
+      await ensureTeacherSession();
+    } catch (error) {
+      teacherLoadError = error;
+      console.error("Teacher model could not load before comparison:", error);
+    }
+    if (runRevision !== imageRevision) return;
     let detectorScan = { faces: [], objects: [], elapsed: 0 };
     try { detectorScan = scanDetectors(imageForRun); }
     catch (error) { console.warn("Optional visual scan unavailable for this image:", error); }
@@ -459,27 +498,28 @@ async function classify() {
     let studentTop = null;
     let teacherTop = null;
     const failures = [];
+    const failureDetails = {};
     if (studentSession) {
       try {
         const result = await predict(studentSession, imageForRun, 96);
         if (runRevision !== imageRevision) return;
         studentTop = renderOne("student", result);
-      } catch (error) { if (runRevision !== imageRevision) return; failures.push("Student"); console.error("Student model run failed:", error); }
+      } catch (error) { if (runRevision !== imageRevision) return; failures.push("Student"); failureDetails.Student = friendlyModelError(error); console.error("Student model run failed:", error); }
     } else failures.push("Student");
     if (teacherSession) {
       try {
         const result = await predict(teacherSession, imageForRun, 224);
         if (runRevision !== imageRevision) return;
         teacherTop = renderOne("teacher", result);
-      } catch (error) { if (runRevision !== imageRevision) return; failures.push("Teacher"); console.error("Teacher model run failed:", error); }
-    } else failures.push("Teacher");
+      } catch (error) { if (runRevision !== imageRevision) return; failures.push("Teacher"); failureDetails.Teacher = friendlyModelError(error); console.error("Teacher model run failed:", error); }
+    } else { failures.push("Teacher"); failureDetails.Teacher = teacherLoadError ? friendlyModelError(teacherLoadError) : "Model is still unavailable"; }
     renderSceneReport(humanReport || resolveScene(imageForRun, studentTop, teacherTop, detectorScan), imageForRun);
     if (failures.length === 2) throw new Error("Both classifiers were temporarily unavailable for this image.");
     if (failures.length) {
       const failedPrefix = failures[0].toLowerCase();
       $(`${failedPrefix}Class`).textContent = "Retry available";
       $(`${failedPrefix}Confidence`).textContent = "—";
-      $(`${failedPrefix}Top`).innerHTML = '<div class="live-top-row"><span>Run status</span><b>Tap compare to retry</b></div>';
+      $(`${failedPrefix}Top`).innerHTML = `<div class="live-top-row"><span>Run status</span><b>${failureDetails[failures[0]] || "Temporary error"}</b></div><div class="live-top-row"><span>Next step</span><b>Tap compare to retry</b></div>`;
       $(`${failedPrefix}RunLabel`).textContent = "READY TO RETRY";
       $(`${failedPrefix}Latency`).textContent = "—";
     }
@@ -597,3 +637,4 @@ dropzone.addEventListener("drop", (event) => { event.preventDefault(); dropzone.
 window.addEventListener("beforeunload", () => stream?.getTracks().forEach((track) => track.stop()));
 loadResourceMeasurements();
 loadModels();
+
