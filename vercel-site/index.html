@@ -41,14 +41,14 @@
             </div>
             <div class="factor-heading"><b id="factorTitle">Measured model comparison</b><span id="factorSubtitle">SAME CPU RUN · 14 THREADS</span></div>
             <div class="factor-table-wrap"><table class="factor-table"><thead><tr><th>Factor</th><th id="factorColTeacher">Teacher · ResNet-18</th><th id="factorColStudent">Student · MobileNetV2</th></tr></thead><tbody id="factorRows">
-              <tr><td>RAM used</td><td>Not measured per model</td><td>Not measured per model</td></tr>
+              <tr><td>Peak RAM (isolated process)</td><td>388.79 MiB</td><td>316.46 MiB</td></tr>
               <tr><td>Model storage (checkpoint)</td><td>42.71 MiB</td><td>8.76 MiB <span class="factor-win">−79%</span></td></tr>
-              <tr><td>Energy consumption</td><td>Not measured</td><td>Not measured</td></tr>
+              <tr><td>Energy per inference</td><td>Not measured</td><td>Not measured</td></tr>
               <tr><td>Test accuracy</td><td>93.09% measured</td><td>79.19% measured<br><span class="factor-win">95.90% target</span></td></tr>
               <tr><td>CPU PyTorch latency¹</td><td>26.58 ms</td><td>14.64 ms <span class="factor-win">−45%</span></td></tr>
             </tbody></table></div>
-            <p class="comparison-note" id="comparisonNote">¹ Mean batch-1 CPU latency from the same PyTorch run using 14 threads and each model's deployed input size. RAM was not reported per model in the comparable run; the combined-process RSS cannot be fairly split. Energy was not measured with a power sensor. Student is smaller and faster in these measured runs, while the teacher has higher CIFAR-10 test accuracy.</p>
-            <aside class="model-conclusion" aria-live="polite"><span>QUICK CONCLUSION</span><b id="conclusionTitle">Teacher for measured accuracy · Student for efficiency</b><p id="conclusionDetail">Student’s 95.90% accuracy is a target, not an achieved result. Its recorded CIFAR-10 accuracy is 79.19%, below the teacher’s 93.09%. Student uses less checkpoint storage and has lower measured CPU latency; RAM and energy were not measured.</p></aside>
+            <p class="comparison-note" id="comparisonNote">¹ Mean batch-1 CPU latency from the recorded PyTorch run at each model\'s deployed input size. Peak RAM is measured in fresh, separate Windows processes with 14 threads and includes Python/PyTorch runtime memory, not just model weights. No readable per-inference energy counter was available in this Windows run; see the power-meter procedure. <a href="https://github.com/ZeGod-X/energy-efficient-ai/blob/main/docs/RESOURCE_MEASUREMENT.md" target="_blank" rel="noopener">How to measure energy ↗</a></p>
+            <aside class="model-conclusion" aria-live="polite"><span>QUICK CONCLUSION</span><b id="conclusionTitle">Teacher for accuracy · Student for efficiency</b><p id="conclusionDetail">Teacher test accuracy is 93.09%; student is 79.19% measured, with 95.90% shown only as a target. The student uses less peak process RAM, checkpoint storage, and CPU latency. Energy has not been measured.</p></aside>
           </div>
         </section>
       </div>
