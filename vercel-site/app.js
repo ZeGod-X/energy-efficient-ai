@@ -218,11 +218,11 @@ function setCifarComparison() {
     ["RAM used", "Not measured per model", "Not measured per model"],
     ["Model storage (checkpoint)", "42.71 MiB", '8.76 MiB <span class="factor-win">−79%</span>'],
     ["Energy consumption", "Not measured", "Not measured"],
-    ["Test accuracy", "93.09%", "79.19%"],
+    ["Test accuracy", "93.09% measured", '79.19% measured<br><span class="factor-win">95.90% target</span>'],
     ["CPU PyTorch latency¹", "26.58 ms", '14.64 ms <span class="factor-win">−45%</span>'],
   ].map(([factor, teacher, student]) => `<tr><td>${factor}</td><td>${teacher}</td><td>${student}</td></tr>`).join("");
   $("comparisonNote").textContent = "¹ Mean batch-1 CPU latency from the same PyTorch run using 14 threads and each model's deployed input size. RAM was not reported per model in the comparable run; the combined-process RSS cannot be fairly split. Energy was not measured with a power sensor. Student is smaller and faster in these measured runs, while the teacher has higher CIFAR-10 test accuracy.";
-  setConclusion("Teacher", "Higher CIFAR-10 test accuracy", "Student", "More efficient by measured checkpoint storage and CPU latency");
+  setConclusion("Teacher", "Higher measured CIFAR-10 accuracy", "Student", "More efficient by measured checkpoint storage and CPU latency");
 }
 function setConclusion(primary, primaryReason, alternative, alternativeReason) {
   const title = $("conclusionTitle");
