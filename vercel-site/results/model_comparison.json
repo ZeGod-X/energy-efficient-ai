@@ -29,7 +29,7 @@
   "energy": {
     "status": "not_measured",
     "value_wh": null,
-    "reason": "No compatible hardware energy sensor or meter was available to this run."
+    "reason": "No readable CPU package energy counter was available to this Windows run, and no external plug-in power meter reading was supplied."
   },
   "models": {
     "teacher_resnet18": {
@@ -181,7 +181,9 @@
           950
         ]
       ],
-      "artifact_sha256": "2ce1b1c1ba16b42855f2506f842f7b06e9e83b470278b7a940492733e5c883c1"
+      "artifact_sha256": "2ce1b1c1ba16b42855f2506f842f7b06e9e83b470278b7a940492733e5c883c1",
+      "peak_working_set_mib": 388.79,
+      "uss_increase_over_runtime_baseline_mib": 181.86
     },
     "student_mobilenetv2_ce": {
       "device": "cpu",
@@ -332,12 +334,28 @@
           793
         ]
       ],
-      "artifact_sha256": "34c886c1e8fd7f307735238c796a8d82a5de2ed2dcf6591a7e3a9de9a43e58b4"
+      "artifact_sha256": "34c886c1e8fd7f307735238c796a8d82a5de2ed2dcf6591a7e3a9de9a43e58b4",
+      "peak_working_set_mib": 316.46,
+      "uss_increase_over_runtime_baseline_mib": 108.07
     }
   },
   "memory": {
-    "status": "not_reported_per_model",
-    "reason": "Both checkpoints were loaded in one process; their RSS values are not comparable per model."
+    "status": "measured_in_isolated_processes",
+    "machine": "Windows-11-10.0.26200-SP0",
+    "runtime_threads": 14,
+    "inference_runs": 100,
+    "method": "Each classifier was loaded and run in its own fresh process with deterministic zero-valued input at its deployed input size. This resource-only test does not measure classification accuracy.",
+    "peak_measurement_note": "Peak Windows working set includes Python/PyTorch and model/inference allocations, not only model weights.",
+    "models": {
+      "teacher_resnet18": {
+        "peak_working_set_mib": 388.79,
+        "uss_increase_over_runtime_baseline_mib": 181.86
+      },
+      "student_mobilenetv2_ce": {
+        "peak_working_set_mib": 316.46,
+        "uss_increase_over_runtime_baseline_mib": 108.07
+      }
+    }
   },
   "classes": [
     "airplane",
