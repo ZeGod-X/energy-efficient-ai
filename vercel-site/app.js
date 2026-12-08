@@ -91,6 +91,17 @@ function activateTab(name) {
   $("cameraView").classList.toggle("hidden", name !== "camera");
 }
 
+function fitMediaFrame(frame, media) {
+  const width = media.naturalWidth || media.videoWidth;
+  const height = media.naturalHeight || media.videoHeight;
+  const availableWidth = frame.parentElement?.clientWidth || 0;
+  if (!width || !height || !availableWidth) return;
+  const maxHeight = Math.min(Math.max(240, window.innerHeight * 0.6), 420);
+  const scale = Math.min(availableWidth / width, maxHeight / height);
+  frame.style.width = `${Math.max(1, Math.round(width * scale))}px`;
+  frame.style.height = `${Math.max(1, Math.round(height * scale))}px`;
+}
+
 function showImage(file, sourceImage) {
   imageRevision += 1;
   const previousUrl = $("previewImage").dataset.objectUrl;
@@ -103,6 +114,7 @@ function showImage(file, sourceImage) {
   $("fileName").textContent = file.name || "camera-frame.jpg";
   $("imageDimensions").textContent = `${sourceImage.naturalWidth || sourceImage.videoWidth}×${sourceImage.naturalHeight || sourceImage.videoHeight}`;
   $("previewWrap").classList.remove("hidden");
+  fitMediaFrame($("previewImage").parentElement, sourceImage);
   $("dropzone").classList.add("hidden");
   $("resultState").textContent = "READY TO COMPARE";
   $("emptyResult").classList.remove("hidden");
@@ -289,7 +301,9 @@ function resolveHuman(scan) {
   return {
     label: "Human",
     style: "human",
-    detail: face ? "Human face detected. Both model cards show this shared detector result." : "Person detected. Both model cards show this shared detector result.",
+    detail: face
+      ? "Human face reported by the separate detector. Current classifiers have no Human class."
+      : "Person reported by the separate detector. Current classifiers have no Human class.",
     score: evidence.score,
     confidenceSource: "detector",
     boxes: [{ label: "Human", box: evidence.box }],
@@ -406,8 +420,8 @@ async function classify() {
     const humanReport = resolveHuman(detectorScan);
     setCifarComparison();
     $("classifierNote").textContent = humanReport
-      ? "The detector separately reports a possible human. Teacher and student cards still show their own raw CIFAR-10 predictions; those classes do not include people."
-      : "The teacher and student show their own CIFAR-10 guesses below. Human detection is handled separately because people are not one of their ten classes.";
+      ? "The separate detector reports Human; this is not a classifier output. The teacher and student below show their raw guesses among CIFAR-10’s ten classes. Neither model has a trained Human class, so these guesses can be wrong."
+      : "Each classifier currently predicts only one of CIFAR-10’s ten classes. Human detection, when present, comes from a separate detector and is not a classifier prediction.";
     let studentTop = null;
     let teacherTop = null;
     const failures = [];
@@ -476,18 +490,33 @@ async function toggleCamera() {
   }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    $("cameraVideo").srcObject = stream;
-    $("cameraVideo").onloadedmetadata = () => {
+    const video = $("cameraVideo");
+    video.srcObject = stream;
+    const fitCameraFrame = () => fitMediaFrame($("cameraBox"), video);
+    video.onloadedmetadata = () => {
+      fitCameraFrame();
       $("cameraPlaceholder").classList.add("hidden");
       $("cameraToggle").textContent = "Turn camera off";
       $("captureButton").disabled = false;
     };
+    video.onresize = fitCameraFrame;
   } catch (error) {
     setStatus("error", "Camera access unavailable", "Allow camera permission in your browser, or use image upload instead.", "CAMERA BLOCKED");
   }
 }
 
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => activateTab(tab.dataset.tab)));
+const mediaFrameObserver = new ResizeObserver(() => {
+  if (selectedImage && !$("previewWrap").classList.contains("hidden")) {
+    fitMediaFrame($("previewImage").parentElement, selectedImage);
+  }
+  const video = $("cameraVideo");
+  if (video.videoWidth && !$("cameraView").classList.contains("hidden")) {
+    fitMediaFrame($("cameraBox"), video);
+  }
+});
+mediaFrameObserver.observe($("previewWrap"));
+mediaFrameObserver.observe($("cameraView"));
 $("fileInput").addEventListener("change", (event) => {
   const file = event.target.files?.[0];
   event.target.value = ""; // Allows choosing the same image again to retry.

@@ -97,7 +97,7 @@ Set the Vercel project’s Root Directory to `vercel-site/`, then deploy the pro
 
 ## Notes and limitations
 
-- The classifiers know only CIFAR-10’s ten labels. A separate detector can report `Human` or a common object; that result is not a teacher/student classification.
+- The current classifiers know only CIFAR-10’s ten labels. A separate detector can report `Human`; that result is not a teacher/student classification. A custom 11-class CIFAR-10 + Human model is **not trained yet** because no labeled human image set is present. See [`docs/HUMAN_CLASS_DATA_WORKFLOW.md`](docs/HUMAN_CLASS_DATA_WORKFLOW.md) for the required splits and training/evaluation process.
 - CIFAR-10 uses small 32×32 source images. Real-world camera photos can look different, so use separate, labeled camera photos to measure camera performance.
 - Camera validation accuracy is not reported until a camera dataset is collected and evaluated.
 - Confidence is the model’s score for its own prediction; it is not a guarantee of correctness.
