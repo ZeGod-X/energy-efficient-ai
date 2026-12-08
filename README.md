@@ -18,13 +18,15 @@ The browser preprocessing resizes each image to the model's square input, matchi
 
 | Factor | Teacher · ResNet-18 | Student · MobileNetV2 |
 | --- | ---: | ---: |
-| RAM used | Not measured per model | Not measured per model |
+| Peak RAM (isolated process, includes runtime) | 388.79 MiB | 316.46 MiB |
 | Model storage (checkpoint) | 42.71 MiB | 8.76 MiB |
-| Energy consumption | Not measured | Not measured |
+| Energy per inference | Not measured | Not measured |
 | CIFAR-10 test accuracy | 93.09% | 79.19% |
 | CPU PyTorch latency per image | 26.58 ms | 14.64 ms |
 
-Accuracy, storage, and CPU latency are from the recorded PyTorch CPU run with 14 threads; latency uses batch size 1 and each model's deployed input size. The student is more efficient by measured checkpoint storage and CPU latency, while the teacher has higher CIFAR-10 test accuracy. Per-model RAM is not reported because the benchmark loaded both checkpoints in one process, so their combined RSS cannot be fairly attributed to either model. Energy was not measured with a compatible sensor or meter; model size and latency alone are not energy measurements. Browser performance also depends on the device and ONNX/WASM runtime.
+Test accuracy, checkpoint storage, and CPU latency are from the recorded PyTorch CPU run with 14 threads; latency uses batch size 1 and each model's deployed input size. RAM is measured separately in fresh model processes on this Windows workstation; peak working set includes Python/PyTorch runtime memory, not only model allocations. The student used less process RAM and checkpoint storage and had lower CPU latency in these runs, while the teacher had higher CIFAR-10 test accuracy. Energy was not measured because no readable energy counter or plug-in meter reading was available. See [`docs/RESOURCE_MEASUREMENT.md`](docs/RESOURCE_MEASUREMENT.md) for the repeatable RAM benchmark and whole-device power-meter procedure. Browser performance also depends on the device and ONNX/WASM runtime.
+
+To repeat the isolated RAM and supported energy-counter measurement, run `.\\.venv\\Scripts\\python.exe .\\src\\measure_resources.py --inference-runs 1000`. It writes `vercel-site/results/resource_measurement.json`. For whole-device energy, use a plug-in meter and follow [`docs/RESOURCE_MEASUREMENT.md`](docs/RESOURCE_MEASUREMENT.md).
 
 ## Project layout
 
