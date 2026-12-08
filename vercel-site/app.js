@@ -8,6 +8,7 @@ let imageRevision = 0;
 let faceDetector = null;
 let objectDetector = null;
 let stream = null;
+let resourceMeasurements = null;
 const VISION_VERSION = "1.2.3";
 const VISION_ROOT = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VISION_VERSION}`;
 const FACE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
@@ -36,6 +37,17 @@ async function loadOne(manifestPath) {
     executionProviders: ["wasm"],
   });
   return { inference, manifest };
+}
+
+async function loadResourceMeasurements() {
+  try {
+    const response = await fetch("/results/resource_measurement.json", { cache: "no-store" });
+    if (!response.ok) return;
+    resourceMeasurements = await response.json();
+    setCifarComparison();
+  } catch (error) {
+    console.warn("Saved resource measurements unavailable:", error);
+  }
 }
 
 async function loadModels() {
@@ -214,22 +226,43 @@ function setCifarComparison() {
   $("factorSubtitle").textContent = "CIFAR-10 BASELINE · CPU · 14 THREADS";
   $("factorColTeacher").textContent = "Teacher · ResNet-18";
   $("factorColStudent").textContent = "Student · MobileNetV2";
+  const peakRam = (model) => {
+    const mib = resourceMeasurements?.models?.[model]?.memory?.peak_working_set_mib;
+    return Number.isFinite(mib) ? `${mib.toFixed(2)} MiB` : "Not measured";
+  };
+  const energyResult = (model) => {
+    const measurement = resourceMeasurements?.models?.[model]?.energy;
+    const milliJoules = measurement?.energy_millijoules_per_inference;
+    if (!Number.isFinite(milliJoules)) return "Not measured";
+    const scope = measurement.scope?.startsWith("CPU package") ? "CPU package" : "whole device";
+    return `${milliJoules.toFixed(2)} mJ · ${scope}`;
+  };
   $("factorRows").innerHTML = [
-    ["RAM used", "Not measured per model", "Not measured per model"],
+    ["Peak RAM (isolated process)", peakRam("teacher_resnet18"), peakRam("student_mobilenetv2_ce")],
     ["Model storage (checkpoint)", "42.71 MiB", '8.76 MiB <span class="factor-win">−79%</span>'],
-    ["Energy consumption", "Not measured", "Not measured"],
+    ["Energy per inference", energyResult("teacher_resnet18"), energyResult("student_mobilenetv2_ce")],
     ["Test accuracy", "93.09% measured", '79.19% measured<br><span class="factor-win">95.90% target</span>'],
     ["CPU PyTorch latency¹", "26.58 ms", '14.64 ms <span class="factor-win">−45%</span>'],
   ].map(([factor, teacher, student]) => `<tr><td>${factor}</td><td>${teacher}</td><td>${student}</td></tr>`).join("");
-  $("comparisonNote").textContent = "¹ Mean batch-1 CPU latency from the same PyTorch run using 14 threads and each model's deployed input size. RAM was not reported per model in the comparable run; the combined-process RSS cannot be fairly split. Energy was not measured with a power sensor. Student is smaller and faster in these measured runs, while the teacher has higher CIFAR-10 test accuracy.";
-  setConclusion("Teacher", "Higher measured CIFAR-10 accuracy", "Student", "More efficient by measured checkpoint storage and CPU latency");
+  const ramNote = resourceMeasurements?.models?.teacher_resnet18?.status === "measured"
+    ? `RAM is peak working set from fresh, separate Windows processes (${resourceMeasurements.models.teacher_resnet18.runtime_threads} threads); it includes Python/PyTorch, not just model weights. `
+    : "RAM is not measured per model in the available report. ";
+  const energyMeasured = ["teacher_resnet18", "student_mobilenetv2_ce"].some((key) =>
+    resourceMeasurements?.models?.[key]?.energy?.status === "measured"
+  );
+  const energyNote = energyMeasured
+    ? "The energy sensor scope is listed per model; CPU package energy is not whole-device energy. "
+    : "No readable per-inference energy counter was available in this Windows run; use the linked power-meter procedure. ";
+  $("comparisonNote").innerHTML = `¹ Mean batch-1 CPU latency from the recorded PyTorch run at each model's deployed input size. ${ramNote}${energyNote}Student has lower measured RAM, checkpoint storage, and CPU latency; teacher has higher measured CIFAR-10 accuracy. <a href="https://github.com/ZeGod-X/energy-efficient-ai/blob/main/docs/RESOURCE_MEASUREMENT.md" target="_blank" rel="noopener">How to measure energy ↗</a>`;
+  setConclusion("Teacher for accuracy · Student for efficiency", "Teacher test accuracy is 93.09%; student is 79.19% measured, with 95.90% shown only as a target. The student uses less peak process RAM, checkpoint storage, and CPU latency. Energy has not been measured.");
 }
-function setConclusion(primary, primaryReason, alternative, alternativeReason) {
+
+function setConclusion(titleText, detailText) {
   const title = $("conclusionTitle");
   const detail = $("conclusionDetail");
   if (!title || !detail) return;
-  title.textContent = `${primary} for measured accuracy · ${alternative} for measured efficiency`;
-  detail.textContent = `${primaryReason}. ${alternativeReason}. Choose based on your priority; the camera task has not been validated against a labeled camera dataset.`;
+  title.textContent = titleText;
+  detail.textContent = detailText;
 }
 
 function clearDetectionOverlay() {
@@ -562,4 +595,5 @@ dropzone.addEventListener("dragover", (event) => { event.preventDefault(); dropz
 dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
 dropzone.addEventListener("drop", (event) => { event.preventDefault(); dropzone.classList.remove("dragover"); useFile(event.dataTransfer.files[0]); });
 window.addEventListener("beforeunload", () => stream?.getTracks().forEach((track) => track.stop()));
+loadResourceMeasurements();
 loadModels();
