@@ -211,21 +211,19 @@ function resetModelCard(prefix) {
 
 function setCifarComparison() {
   $("factorTitle").textContent = "Measured model comparison";
-  $("factorSubtitle").textContent = "SAME CPU RUN · 14 THREADS";
+  $("factorSubtitle").textContent = "CIFAR-10 BASELINE · CPU · 14 THREADS";
   $("factorColTeacher").textContent = "Teacher · ResNet-18";
   $("factorColStudent").textContent = "Student · MobileNetV2";
   $("factorRows").innerHTML = [
+    ["RAM used", "Not measured per model", "Not measured per model"],
+    ["Model storage (checkpoint)", "42.71 MiB", '8.76 MiB <span class="factor-win">−79%</span>'],
+    ["Energy consumption", "Not measured", "Not measured"],
     ["Test accuracy", "93.09%", "79.19%"],
-    ["Parameters", "11.18M", '2.24M <span class="factor-win">−80%</span>'],
-    ["Checkpoint size", "42.71 MiB", '8.76 MiB <span class="factor-win">−79%</span>'],
     ["CPU PyTorch latency¹", "26.58 ms", '14.64 ms <span class="factor-win">−45%</span>'],
-    ["Model input", "224 × 224", "96 × 96"],
-    ["Camera validation", $("teacherCameraAccuracy")?.textContent || "Not measured yet", $("studentCameraAccuracy")?.textContent || "Not measured yet"],
   ].map(([factor, teacher, student]) => `<tr><td>${factor}</td><td>${teacher}</td><td>${student}</td></tr>`).join("");
-  $("comparisonNote").textContent = "¹ Same PyTorch CPU run and 14 threads, with each model at its deployed input size. Browser ONNX/WASM latency is measured separately. CIFAR-10 accuracy does not predict camera accuracy, and energy use has not been measured.";
-  setConclusion("Teacher", "Higher CIFAR-10 test accuracy", "Student", "Faster and smaller in the measured CPU run");
+  $("comparisonNote").textContent = "¹ Mean batch-1 CPU latency from the same PyTorch run using 14 threads and each model's deployed input size. RAM was not reported per model in the comparable run; the combined-process RSS cannot be fairly split. Energy was not measured with a power sensor. Student is smaller and faster in these measured runs, while the teacher has higher CIFAR-10 test accuracy.";
+  setConclusion("Teacher", "Higher CIFAR-10 test accuracy", "Student", "More efficient by measured checkpoint storage and CPU latency");
 }
-
 function setConclusion(primary, primaryReason, alternative, alternativeReason) {
   const title = $("conclusionTitle");
   const detail = $("conclusionDetail");
