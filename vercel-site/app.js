@@ -228,7 +228,7 @@ function setConclusion(primary, primaryReason, alternative, alternativeReason) {
   const title = $("conclusionTitle");
   const detail = $("conclusionDetail");
   if (!title || !detail) return;
-  title.textContent = `${primary} for accuracy · ${alternative} for efficiency`;
+  title.textContent = `${primary} for measured accuracy · ${alternative} for measured efficiency`;
   detail.textContent = `${primaryReason}. ${alternativeReason}. Choose based on your priority; the camera task has not been validated against a labeled camera dataset.`;
 }
 
