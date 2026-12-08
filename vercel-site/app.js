@@ -86,15 +86,11 @@ async function loadModels() {
       setCifarComparison();
       const formatAccuracy = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Not measured yet";
       $("studentCameraAccuracy").textContent = formatAccuracy(studentSession.manifest.cameraValidationAccuracy);
-      setStatus("ready", "Student model is ready", "You can compare images now. The teacher and detector are loading in the background.", "STUDENT READY");
+      setStatus("ready", "Student model is ready", "Upload an image now. The larger teacher model loads when you start the first comparison.", "STUDENT READY");
       $("classifyButton").disabled = !selectedImage;
     } catch (error) {
       console.error("Student model unavailable:", error);
     }
-
-    const teacherTask = ensureTeacherSession().then((session) => {
-      if (!selectedImage && !classificationBusy) setStatus("ready", studentSession ? "Both models are ready" : "Teacher model is ready", "Upload an image for comparison.", "READY TO COMPARE");
-    }).catch((error) => console.error("Teacher model unavailable:", error));
 
     const detectorTask = (async () => {
       const { FilesetResolver, FaceDetector, ObjectDetector } = await import(`${VISION_ROOT}/vision_bundle.mjs`);
@@ -112,6 +108,7 @@ async function loadModels() {
       });
     })().catch((error) => console.warn("Optional people/object detector unavailable:", error));
     if (!studentSession) {
+      const teacherTask = ensureTeacherSession().catch((error) => console.error("Teacher model unavailable:", error));
       await Promise.allSettled([teacherTask, detectorTask]);
       if (teacherSession) setStatus("ready", "Teacher model is ready", "Upload an image to classify it.", "TEACHER READY");
       else throw new Error("Neither classifier could be prepared. Refresh the page and try again.");
@@ -473,10 +470,12 @@ async function classify() {
   const runRevision = imageRevision;
   classificationBusy = true;
   button.disabled = true;
-  button.textContent = "Scanning this image…";
+  button.textContent = teacherSession ? "Scanning this image…" : "Loading teacher model…";
   $("emptyResult").classList.add("hidden");
   $("predictionResult").classList.remove("hidden");
-  setStatus("", "Comparing this image", "Running each available model in sequence to keep repeated scans stable.", "COMPARING");
+  setStatus("", teacherSession ? "Comparing this image" : "Preparing the first comparison", teacherSession
+    ? "Running each available model in sequence to keep repeated scans stable."
+    : "Loading the larger ResNet-18 teacher. It will stay ready for later comparisons in this tab.", teacherSession ? "COMPARING" : "LOADING TEACHER");
   try {
     // If the user starts while the teacher is still downloading, wait for it
     // instead of incorrectly rendering a temporary “Retry available” result.
