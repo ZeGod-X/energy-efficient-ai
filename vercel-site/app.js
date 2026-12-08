@@ -42,15 +42,26 @@ async function loadModels() {
   try {
     if (!window.ort) throw new Error("The in-browser model runtime did not load.");
     window.ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
-    const [studentResult, teacherResult] = await Promise.allSettled([
-      loadOne("/model/manifest.json"), loadOne("/model/teacher_manifest.json"),
-    ]);
-    studentSession = studentResult.status === "fulfilled" ? studentResult.value : null;
-    teacherSession = teacherResult.status === "fulfilled" ? teacherResult.value : null;
-    if (!studentSession && !teacherSession) throw new Error("Neither classifier could be prepared. Refresh the page and try again.");
-    let detectorReady = false;
-    let detectorIssue = "";
     try {
+      studentSession = await loadOne("/model/manifest.json");
+      setCifarComparison();
+      const formatAccuracy = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Not measured yet";
+      $("studentCameraAccuracy").textContent = formatAccuracy(studentSession.manifest.cameraValidationAccuracy);
+      setStatus("ready", "Student model is ready", "You can compare images now. The teacher and detector are loading in the background.", "STUDENT READY");
+      $("classifyButton").disabled = !selectedImage;
+    } catch (error) {
+      console.error("Student model unavailable:", error);
+    }
+
+    const teacherTask = loadOne("/model/teacher_manifest.json").then((session) => {
+      teacherSession = session;
+      setCifarComparison();
+      const formatAccuracy = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Not measured yet";
+      $("teacherCameraAccuracy").textContent = formatAccuracy(teacherSession.manifest.cameraValidationAccuracy);
+      if (!selectedImage && !classificationBusy) setStatus("ready", studentSession ? "Both models are ready" : "Teacher model is ready", "Upload an image for comparison.", "READY TO COMPARE");
+    }).catch((error) => console.error("Teacher model unavailable:", error));
+
+    const detectorTask = (async () => {
       const { FilesetResolver, FaceDetector, ObjectDetector } = await import(`${VISION_ROOT}/vision_bundle.mjs`);
       const vision = await FilesetResolver.forVisionTasks(`${VISION_ROOT}/wasm`);
       faceDetector = await FaceDetector.createFromOptions(vision, {
@@ -64,20 +75,12 @@ async function loadModels() {
         scoreThreshold: 0.4,
         maxResults: 5,
       });
-      detectorReady = true;
-    } catch (error) {
-      detectorIssue = error.message || "People/object scan could not start.";
-      console.error("People/object detector unavailable:", error);
+    })().catch((error) => console.warn("Optional people/object detector unavailable:", error));
+    if (!studentSession) {
+      await Promise.allSettled([teacherTask, detectorTask]);
+      if (teacherSession) setStatus("ready", "Teacher model is ready", "Upload an image to classify it.", "TEACHER READY");
+      else throw new Error("Neither classifier could be prepared. Refresh the page and try again.");
     }
-    const formatAccuracy = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Not measured yet";
-    $("studentCameraAccuracy").textContent = formatAccuracy(studentSession?.manifest.cameraValidationAccuracy);
-    $("teacherCameraAccuracy").textContent = formatAccuracy(teacherSession?.manifest.cameraValidationAccuracy);
-    const readyNames = [teacherSession && "teacher", studentSession && "student"].filter(Boolean).join(" and ");
-    setStatus("ready", `${readyNames} model${readyNames.includes("and") ? "s are" : " is"} ready`, detectorReady
-      ? "Images are scanned locally. Available model results appear below."
-      : "Classifier results are available; the separate people/object scan could not start.",
-    detectorReady ? "READY TO COMPARE" : "CLASSIFIERS READY");
-    $("classifyButton").disabled = !selectedImage;
   } catch (error) {
     setStatus("error", "Models could not start", "Refresh the page and try again. If the issue continues, check your connection and reload.", "RELOAD TO RETRY");
     $("classifyButton").disabled = true;
