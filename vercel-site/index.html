@@ -41,15 +41,14 @@
             </div>
             <div class="factor-heading"><b id="factorTitle">Measured model comparison</b><span id="factorSubtitle">SAME CPU RUN · 14 THREADS</span></div>
             <div class="factor-table-wrap"><table class="factor-table"><thead><tr><th>Factor</th><th id="factorColTeacher">Teacher · ResNet-18</th><th id="factorColStudent">Student · MobileNetV2</th></tr></thead><tbody id="factorRows">
+              <tr><td>RAM used</td><td>Not measured per model</td><td>Not measured per model</td></tr>
+              <tr><td>Model storage (checkpoint)</td><td>42.71 MiB</td><td>8.76 MiB <span class="factor-win">−79%</span></td></tr>
+              <tr><td>Energy consumption</td><td>Not measured</td><td>Not measured</td></tr>
               <tr><td>Test accuracy</td><td>93.09%</td><td>79.19%</td></tr>
-              <tr><td>Parameters</td><td>11.18M</td><td>2.24M <span class="factor-win">−80%</span></td></tr>
-              <tr><td>Checkpoint size</td><td>42.71 MiB</td><td>8.76 MiB <span class="factor-win">−79%</span></td></tr>
               <tr><td>CPU PyTorch latency¹</td><td>26.58 ms</td><td>14.64 ms <span class="factor-win">−45%</span></td></tr>
-              <tr><td>Model input</td><td>224 × 224</td><td>96 × 96</td></tr>
-              <tr><td>Camera validation</td><td id="teacherCameraAccuracy">Not measured yet</td><td id="studentCameraAccuracy">Not measured yet</td></tr>
             </tbody></table></div>
-            <p class="comparison-note" id="comparisonNote">¹ Same PyTorch CPU run and 14 threads, with each model at its deployed input size. Browser ONNX/WASM latency is measured separately. CIFAR-10 accuracy does not predict camera accuracy, and energy use has not been measured.</p>
-            <aside class="model-conclusion" aria-live="polite"><span>QUICK CONCLUSION</span><b id="conclusionTitle">Teacher for accuracy · Student for efficiency</b><p id="conclusionDetail">Teacher has higher CIFAR-10 test accuracy. Student is faster and smaller in the measured CPU run. Choose based on your priority; camera performance has not been validated on a labeled camera dataset.</p></aside>
+            <p class="comparison-note" id="comparisonNote">¹ Mean batch-1 CPU latency from the same PyTorch run using 14 threads and each model's deployed input size. RAM was not reported per model in the comparable run; the combined-process RSS cannot be fairly split. Energy was not measured with a power sensor. Student is smaller and faster in these measured runs, while the teacher has higher CIFAR-10 test accuracy.</p>
+            <aside class="model-conclusion" aria-live="polite"><span>QUICK CONCLUSION</span><b id="conclusionTitle">Teacher for accuracy · Student for efficiency</b><p id="conclusionDetail">Teacher has higher CIFAR-10 test accuracy. Student is more efficient by measured checkpoint storage and CPU latency. Energy use was not measured, so no energy comparison is claimed.</p></aside>
           </div>
         </section>
       </div>
